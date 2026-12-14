@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鹈鹕骑自行车 · SVG 动画对比</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0; color:#162f41; background:#faf8f1; font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+  main {width:min(94%,1640px); margin:auto; padding:clamp(24px,8vh,98px) 0}
+  header, h1, footer, .tools, a, button {display:flex; align-items:center}
+  header, footer {justify-content:space-between; gap:10px}
+  header {padding-bottom:22px; border-bottom:2px solid; margin-bottom:clamp(24px,5vh,54px)}
+  h1,h2 {margin:0}
+  h1 {gap:14px; font-size:clamp(22px,2.6vw,42px); letter-spacing:.02em}
+  h1 svg {width:1.65em; height:1.4em; color:#e44c36}
+  h2 {font-size:clamp(17px,1.55vw,25px); letter-spacing:-.03em}
+  .gallery {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,2.6vw,42px)}
+  iframe {display:block; width:100%; aspect-ratio:960/520; border:0; background:#9ddaf0; border-radius:18px; outline:1px solid #16324626}
+  iframe:fullscreen {width:100vw; height:100vh; border-radius:0}
+  footer {padding:17px 2px}
+  .tools {gap:10px}
+  a,button {font:inherit; font-size:14px; font-weight:600; gap:6px; color:inherit; text-decoration:none; border:none; background:transparent; cursor:pointer; min-height:38px; justify-content:center}
+  button {border:1px solid #c2cacb; border-radius:50%; width:38px; padding:0}
+  [hidden] {display:none}
+  a:hover,button:hover {color:#c3331e; border-color:currentColor}
+  svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  @media(max-width:830px) {
+    main {width:92%; max-width:650px; padding-top:24px}
+    .gallery {grid-template-columns:1fr}
+    header {padding-bottom:13px; margin-bottom:22px}
+    footer {padding:9px 1px}
+    h1 {gap:7px}
+    a {font-size:13px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><svg viewBox="0 0 46 34" aria-hidden="true" stroke-width="2.6"><circle cx="10" cy="23" r="8"/><circle cx="36" cy="23" r="8"/><path d="M10 23 18 10 23 23H10M23 23 31 10H18L16 6M12 6H20M36 23 29 4H35"/></svg>鹈鹕骑自行车</h1>
+    <a href="https://github.com/clippers1/pelican-bike">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+  </header>
+  <div class="gallery">
+    <section>
+      <iframe title="Qwen4 35B 骑行动画" src="qwen4-35b-4bit-high-local.html" allowfullscreen></iframe>
+      <footer>
+        <h2>Qwen4 35B</h2>
+        <div class="tools">
+          <a href="qwen4-35b-4bit-high-local.html" aria-label="单独打开 Qwen4 35B 动画">单独打开 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+          <button hidden title="全屏" aria-label="全屏查看 Qwen4 35B 动画"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button>
+        </div>
+      </footer>
+    </section>
+    <section>
+      <iframe title="GPT-6.3 Astra 骑行动画" src="gpt-6.3-astra-high.html" allowfullscreen></iframe>
+      <footer>
+        <h2>GPT-6.3 Astra</h2>
+        <div class="tools">
+          <a href="gpt-6.3-astra-high.html" aria-label="单独打开 GPT-6.3 Astra 动画">单独打开 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+          <button hidden title="全屏" aria-label="全屏查看 GPT-6.3 Astra 动画"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button>
+        </div>
+      </footer>
+    </section>
+  </div>
+</main>
+<script>
+  // 只调整对比页中的预览尺寸，保留两个独立页面的原始布局。
+  for (const section of document.querySelectorAll('section')) {
+    const frame=section.querySelector('iframe');
+    const button=section.querySelector('button');
+    function fitPreview() {
+      const doc=frame.contentDocument;
+      if (!doc?.getElementById('scene') || doc.getElementById('preview')) return;
+      const style=doc.createElement('style');
+      style.id='preview';
+      style.textContent=`
+        h1, #expand {display:none}
+        body {overflow:hidden}
+        .stage {width:100vw; height:100vh; padding:0; border:0; border-radius:0; background:none; box-shadow:none}
+        .stage svg {width:100%; height:100%; border-radius:0}
+        nav {right:12px; bottom:12px}
+        #play {width:33px; height:33px; box-shadow:0 2px 0 currentColor}
+        #play svg {width:17px; height:17px}
+      `;
+      doc.head.append(style);
+    }
+    frame.addEventListener('load',fitPreview);
+    fitPreview();
+    if (document.fullscreenEnabled) {
+      button.hidden=false;
+      button.onclick=()=>frame.requestFullscreen().catch(()=>location.assign(frame.src));
+    }
+  }
+</script>
+</body>
+</html>
